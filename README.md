@@ -241,6 +241,14 @@ failures from intentional stops:
 | `130` | A second `SIGINT` forced exit during the graceful-shutdown drain | Intentional operator stop, not an application crash. |
 | `143` | A second `SIGTERM` forced exit during the graceful-shutdown drain | Intentional stop/deploy termination, not an application crash. |
 
+Codes `2`, `3`, and `4` are currently reserved: they are documented in the
+exit-code taxonomy (`src/exitCodes.ts`) ahead of their wiring so the numbering
+stays stable for supervisors, but no code path emits them yet. A test
+(`tests/exit-codes.test.mjs`) requires every documented code to have a call
+site — passed to `process.exit()` or returned by a CLI — or an explicit
+reserved entry with a reason, so a code cannot silently stay dead or become
+emitted without the reserved entry being removed.
+
 Statuses `130` and `143` use the POSIX `128 + signal number` convention.
 They are emitted only when the same shutdown signal arrives again while the
 first signal's drain is still running; the second signal deliberately bypasses
